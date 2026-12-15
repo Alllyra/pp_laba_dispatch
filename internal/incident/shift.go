@@ -1,4 +1,4 @@
-package main
+package incident
 
 import (
 	"errors"
@@ -9,28 +9,6 @@ import (
 	pb "sdn/api"
 	"sdn/internal/infra"
 )
-
-type Call struct {
-	Template
-	ID, Status, Source string
-	Until              int64
-	Team               []int32
-	Chance, XP         int
-}
-
-type Shift struct {
-	Exhausted      bool
-	Number         int
-	Status         string
-	PausedAt, Next int64
-	Calls          []*Call
-}
-
-type Account struct {
-	Hash    []byte
-	Shift   Shift
-	Pending []infra.Event
-}
 
 func (s *Shift) change(action string, now int64) error {
 	switch {
@@ -62,6 +40,11 @@ func (s *Shift) add(t Template, ai bool, now int64) {
 	}
 	c := &Call{Template: t, ID: uuid.NewString(), Status: "new", Source: src, Until: now + 60}
 	s.Calls = append(s.Calls, c)
+	// У DeepSeek заголовки могут отличаться от названий шаблонов.
+	if len(s.Calls) >= len(calls) {
+		_, available := s.choose()
+		s.Exhausted = !available
+	}
 	s.Next = now + 30 + rand.Int64N(31)
 }
 

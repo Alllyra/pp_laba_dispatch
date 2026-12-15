@@ -5,7 +5,7 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const skills = ["Бой", "Сила", "Мобильность", "Харизма", "Интеллект"];
+const skills = ["Бесстрашие", "Сила", "Мобильность", "Харизма", "Интеллект"];
 const labels = {
   active: "Смена идёт",
   closed: "Закрыта",
