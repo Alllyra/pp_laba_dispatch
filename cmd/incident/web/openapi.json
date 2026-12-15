@@ -1,0 +1,421 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SDN · Диспетчерская",
+    "version": "1.0",
+    "description": "Начните с register или login. Cookie сохраняется браузером. ID вызова доступен в GET /api/state."
+  },
+  "paths": {
+    "/api/register": {
+      "post": {
+        "summary": "Регистрация и вход",
+        "tags": [
+          "Вход"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "login": "operator",
+                "password": "example42"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Вход",
+        "tags": [
+          "Вход"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "login": "operator",
+                "password": "example42"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "summary": "Выход",
+        "tags": [
+          "Вход"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/state": {
+      "get": {
+        "summary": "Смена и список вызовов",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/shift/start": {
+      "post": {
+        "summary": "Начать смену",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/shift/pause": {
+      "post": {
+        "summary": "Пауза",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/shift/resume": {
+      "post": {
+        "summary": "Продолжить",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/shift/end": {
+      "post": {
+        "summary": "Завершить смену",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/calls": {
+      "post": {
+        "summary": "Получить дополнительный вызов",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/calls/{call}/assign": {
+      "post": {
+        "summary": "Назначить героев",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "ids": [
+                  1,
+                  3
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "call",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/calls/{call}/cancel": {
+      "post": {
+        "summary": "Отменить вызов",
+        "tags": [
+          "Смена и вызовы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        },
+        "parameters": [
+          {
+            "name": "call",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/heroes": {
+      "get": {
+        "summary": "Все герои",
+        "tags": [
+          "Герои"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    },
+    "/api/heroes/{hero}": {
+      "get": {
+        "summary": "Карточка героя",
+        "tags": [
+          "Герои"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        },
+        "parameters": [
+          {
+            "name": "hero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/heroes/{hero}/upgrade": {
+      "post": {
+        "summary": "Повысить навык (0–4)",
+        "tags": [
+          "Герои"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "skill": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "skill": 1
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "hero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/statistics": {
+      "get": {
+        "summary": "История и рейтинг",
+        "tags": [
+          "Статистика"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно"
+          },
+          "400": {
+            "description": "Ошибка запроса"
+          },
+          "401": {
+            "description": "Нужен вход"
+          }
+        }
+      }
+    }
+  }
+}

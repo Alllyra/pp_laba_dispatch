@@ -1,0 +1,29 @@
+syntax = "proto3";
+package sdn;
+option go_package = "sdn/api";
+service Heroes {
+  rpc List (Request) returns (Roster);
+  rpc Get (Request) returns (Hero);
+  rpc Reserve (Request) returns (Roster);
+  rpc Release (Request) returns (Roster);
+  rpc Upgrade (Request) returns (Hero);
+}
+message Request {
+ string owner = 1;
+ repeated int32 ids = 2;
+ string mission = 3;
+ int32 skill = 4; int32 id = 5;
+}
+message Hero {
+ int32 id = 1;
+ string name = 2;
+ repeated int32 stats = 3;
+ int32 bonus = 4;
+ string power = 5;
+ string mission = 6;
+ int64 ready = 7;
+ int32 xp = 8;
+ int32 points = 9;
+}
+message Roster { repeated Hero heroes = 1; }
+

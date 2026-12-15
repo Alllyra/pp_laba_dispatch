@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SDN · Диспетчерская</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <b class="logo"
+          ><svg viewBox="0 0 36 36" width="34" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M6 13a13 13 0 0 1 24 0M11 15a8 8 0 0 1 14 0M18 17l-7 14 7-4 7 4z" /></svg
+          >SDN</b
+        >
+        <nav id="nav" hidden>
+          <a href="#calls">Происшествия</a><a href="#heroes">Герои</a><a href="#stats">Статистика</a>
+        </nav>
+        <a class="docs" href="/docs.html" target="_blank">Swagger ↗</a
+        ><button id="logout" hidden>Выйти</button>
+      </div>
+    </header>
+    <main>
+      <section id="login" hidden>
+        <form id="auth" class="box">
+          <div class="eyebrow">СЛУЖБА СУПЕРГЕРОЕВ</div>
+          <h1>Пульт диспетчера</h1>
+          <div class="tabs">
+            <button type="button" data-tab="login" class="chosen">Вход</button
+            ><button type="button" data-tab="register">Регистрация</button>
+          </div>
+          <label>Логин<input required name="login" autocomplete="username" maxlength="30" /></label>
+          <label
+            >Пароль<input
+              required
+              type="password"
+              name="password"
+              minlength="6"
+              placeholder="Не менее 6 символов"
+              autocomplete="current-password"
+          /></label>
+          <button class="primary" id="submit">Войти</button>
+          <div id="authError" role="alert"></div>
+        </form>
+      </section>
+      <section id="desk" hidden>
+        <div id="controls"></div>
+        <div id="screen"></div>
+      </section>
+    </main>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
