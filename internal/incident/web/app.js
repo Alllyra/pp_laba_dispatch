@@ -20,7 +20,7 @@ const labels = {
   free: "Свободен",
   rest: "Отдыхает",
 };
-const badge = (v) => '<span class="pill ' + v + '">' + labels[v] + "</span>";
+const badge = (v, text = labels[v]) => '<span class="pill ' + v + '">' + text + "</span>";
 const level = ["", "Лёгкий", "Средний", "Сложный"];
 let state,
   heroes = [],
@@ -221,12 +221,13 @@ function roster(pick = false) {
 function callView(c) {
   const back = '<a href="#calls" class="back">← Все вызовы</a>';
   if (!c) return back;
-  let out =
+  const missed = c.Status === "missed";
+  const out =
     back +
     '<div class="line"><h1>' +
     esc(c.Title) +
     "</h1>" +
-    badge(c.Status) +
+    (missed ? badge(c.Status, "Вызов пропущен") : badge(c.Status)) +
     "</div><p>" +
     esc(c.Text) +
     '</p><div class="muted">' +
@@ -235,9 +236,9 @@ function callView(c) {
     level[c.Level] +
     " · " +
     c.Source +
-    " · Осталось " +
-    seconds(c) +
+    (c.Until ? " · Осталось " + seconds(c) : "") +
     "</div>";
+  if (missed) return out;
   if (c.Status !== "new")
     return (
       out +
