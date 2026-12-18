@@ -51,7 +51,6 @@ func (p Producer) Publish(e Event) error {
 	return p.writer.WriteMessages(bg, message(e))
 }
 
-// Коммит после успешной записи в БД. Повторную доставку учитывают обработчики.
 func Consume(group string, handle func(Event) error) {
 	r := kafka.NewReader(kafka.ReaderConfig{Brokers: []string{broker}, GroupID: group, GroupTopics: topics, MaxWait: time.Second})
 	for {

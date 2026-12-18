@@ -1,0 +1,13 @@
+<!--
+  Назначение файла: Загружает интерфейс Swagger.
+-->
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>SDN · Swagger</title
+  ><link rel="stylesheet" href="/swagger/swagger-ui.css" />
+  <div id="docs"></div>
+  <script src="/swagger/swagger-ui-bundle.js"></script>
+  <script>
+    SwaggerUIBundle({ url: "/openapi.json", dom_id: "#docs", withCredentials: true });
+  </script>
+</html>

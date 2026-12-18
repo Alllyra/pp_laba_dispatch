@@ -117,20 +117,26 @@ type UnimplementedHeroesServer struct{}
 func (UnimplementedHeroesServer) List(context.Context, *Request) (*Roster, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method List not implemented")
 }
+
 func (UnimplementedHeroesServer) Get(context.Context, *Request) (*Hero, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Get not implemented")
 }
+
 func (UnimplementedHeroesServer) Reserve(context.Context, *Request) (*Roster, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Reserve not implemented")
 }
+
 func (UnimplementedHeroesServer) Release(context.Context, *Request) (*Roster, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Release not implemented")
 }
+
 func (UnimplementedHeroesServer) Upgrade(context.Context, *Request) (*Hero, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Upgrade not implemented")
 }
+
 func (UnimplementedHeroesServer) mustEmbedUnimplementedHeroesServer() {}
-func (UnimplementedHeroesServer) testEmbeddedByValue()                {}
+
+func (UnimplementedHeroesServer) testEmbeddedByValue() {}
 
 // UnsafeHeroesServer may be embedded to opt out of forward compatibility for this service.
 // Use of this interface is not recommended, as added methods to HeroesServer will

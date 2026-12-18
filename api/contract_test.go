@@ -13,7 +13,6 @@ import (
 	"time"
 )
 
-// Сервер-эхо для проверки полей контракта без PostgreSQL и сети.
 type echo struct{ pb.UnimplementedHeroesServer }
 
 func (e echo) Get(_ context.Context, r *pb.Request) (*pb.Hero, error) {
