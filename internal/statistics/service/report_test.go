@@ -2,38 +2,36 @@ package service
 
 import (
 	"errors"
-	"net/http/httptest"
-	"strings"
-	"testing"
-
 	"sdn/internal/infra"
+	"sdn/internal/statistics/model"
+	"testing"
 )
 
-type memory struct {
-	r   Report
-	err error
-}
+type reports map[string]model.Report
 
-func (m *memory) Load(string) (Report, error) { return m.r, m.err }
-
-func (m *memory) Save(_ string, r Report) error { m.r = r; return nil }
-
-func TestService(t *testing.T) {
-	m := &memory{}
-	s := stats{m}
-	e := infra.Event{ID: "a", Title: "Кот", Status: "completed", Team: []int32{1}}
-	s.record(e)
-	s.record(e)
-	w := httptest.NewRecorder()
-	r := httptest.NewRequest("GET", "/report?owner=user", nil)
-	s.report(w, r)
-	if strings.Count(w.Body.String(), "Кот") != 1 {
-		t.Fatal(w.Body)
+func (r reports) Load(owner string) (model.Report, error) {
+	if owner == "" {
+		return model.Report{}, errors.New("missing owner")
 	}
-	m.err = errors.New("db")
-	w = httptest.NewRecorder()
-	s.report(w, r)
-	if w.Code != 500 {
-		t.Fatal(w.Code)
+	return r[owner], nil
+}
+func (r reports) Save(owner string, v model.Report) error { r[owner] = v; return nil }
+func TestEventIsolation(t *testing.T) {
+	s := New(reports{})
+	e := infra.Event{ID: "one", Team: []int32{1}, Status: "completed"}
+	if s.Record(e) == nil {
+		t.Fatal("load error ignored")
+	}
+	for _, owner := range []string{"alice", "alice", "bob"} {
+		e.Owner = owner
+		if err := s.Record(e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, owner := range []string{"alice", "bob"} {
+		r, err := s.Report(owner)
+		if err != nil || len(r.History) != 1 || r.History[0].Owner != owner || r.Ranking[1].Total != 1 {
+			t.Fatal(r, err)
+		}
 	}
 }

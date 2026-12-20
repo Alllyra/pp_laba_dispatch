@@ -6,7 +6,7 @@ import (
 	"os"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -18,24 +18,10 @@ func Must(err error) {
 	}
 }
 
-type database interface {
-	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+type Store interface {
+	Begin(context.Context) (pgx.Tx, error)
 	Query(context.Context, string, ...any) (pgx.Rows, error)
 	QueryRow(context.Context, string, ...any) pgx.Row
-}
-
-type Store struct{ db database }
-
-func (s *Store) Exec(ctx context.Context, query string, args ...any) (pgconn.CommandTag, error) {
-	return s.db.Exec(ctx, query, args...)
-}
-
-func (s *Store) Query(ctx context.Context, query string, args ...any) (pgx.Rows, error) {
-	return s.db.Query(ctx, query, args...)
-}
-
-func (s *Store) QueryRow(ctx context.Context, query string, args ...any) pgx.Row {
-	return s.db.QueryRow(ctx, query, args...)
 }
 
 func poolConfig(database string) *pgxpool.Config {
@@ -50,8 +36,8 @@ func poolConfig(database string) *pgxpool.Config {
 	return cfg
 }
 
-func Open(name string) *Store {
+func Open(name string) *pgxpool.Pool {
 	db, err := pgxpool.NewWithConfig(bg, poolConfig(name))
 	Must(err)
-	return &Store{db}
+	return db
 }

@@ -1,4 +1,4 @@
-package service
+package handler
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 )
 
 func TestPanel(t *testing.T) {
-	mux := mockServer().panel()
+	mux := New(nil, nil, "")
 	for _, p := range []string{"/", "/docs.html", "/style.css", "/app.js", "/swagger/swagger-ui-bundle.js", "/openapi.json"} {
 		w := httptest.NewRecorder()
 		mux.ServeHTTP(w, httptest.NewRequest("GET", p, nil))

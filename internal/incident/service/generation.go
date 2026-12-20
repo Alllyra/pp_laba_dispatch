@@ -1,11 +1,9 @@
 package service
 
-import (
-	"log"
-)
+import "log"
 
 // создание нового вызова
-func (s *server) generate(name string, d *dispatcher) bool {
+func (s *Service) generate(name string, d *dispatcher) bool {
 	shift := &d.Shift
 	t, ok := shift.Choose()
 	if !ok {

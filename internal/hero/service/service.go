@@ -1,33 +1,23 @@
 package service
 
 import (
-	"net"
 	"sync"
 	"time"
 
-	"google.golang.org/grpc"
-
-	pb "sdn/api"
-	herorepo "sdn/internal/hero/repository"
-	"sdn/internal/infra"
+	"sdn/internal/hero/model"
 )
 
-type service struct {
-	pb.UnimplementedHeroesServer
-	mu    sync.Mutex
-	load  func(string) (Team, error)
-	save  func(string, Team) error
-	cache interface {
-		Get(string) []byte
-		Put(string, []byte)
-	}
+type Service struct {
+	mu       sync.Mutex
+	repo     Repository
+	cache    Cache
 	versions map[string]int
 	now      func() int64
 }
 
 // создание начального состава суперов
-func (s *service) read(owner string) (Team, error) {
-	t, err := s.load(owner)
+func (s *Service) read(owner string) (model.Team, error) {
+	t, err := s.repo.Load(owner)
 	if len(t.Heroes) == 0 {
 		t = initial()
 	}
@@ -35,30 +25,25 @@ func (s *service) read(owner string) (Team, error) {
 }
 
 // сохранение команды
-func (s *service) write(owner string, t Team) error {
+func (s *Service) write(owner string, t model.Team) error {
 	t.Version++
-	err := s.save(owner, t)
+	err := s.repo.Save(owner, t)
 	if err == nil {
 		s.versions[owner] = t.Version
 	}
 	return err
 }
 
-func Run() {
-	db := infra.Open("heroes_db")
-	repo := herorepo.NewRepository(db)
-	s := &service{
-		load: func(owner string) (Team, error) {
-			return repo.Load(owner)
-		},
-		save:  func(owner string, team Team) error { return repo.Save(owner, team) },
-		cache: infra.NewCache(), versions: map[string]int{},
-		now: func() int64 { return time.Now().Unix() },
-	}
-	go infra.Consume("heroes", s.finish)
-	l, err := net.Listen("tcp", ":50051")
-	infra.Must(err)
-	server := grpc.NewServer()
-	pb.RegisterHeroesServer(server, s)
-	infra.Must(server.Serve(l))
+type Cache interface {
+	Get(string) []byte
+	Put(string, []byte)
+}
+
+type Repository interface {
+	Load(string) (model.Team, error)
+	Save(string, model.Team) error
+}
+
+func New(repo Repository, cache Cache) *Service {
+	return &Service{repo: repo, cache: cache, versions: map[string]int{}, now: func() int64 { return time.Now().Unix() }}
 }

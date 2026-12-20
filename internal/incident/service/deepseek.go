@@ -8,11 +8,14 @@ import (
 	"os"
 	"strings"
 	"time"
+	"unicode/utf8"
+
+	"sdn/internal/incident/model"
 )
 
 type generator struct{ url, key, model string }
 
-func storyPrompt(t Template) string {
+func storyPrompt(t model.Template) string {
 	return fmt.Sprintf(`Напиши по-русски один звонок в городскую службу супергероев. Это живая речь от первого лица. В 2–4 коротких фразах покажи конкретную проблему, почему звонящий сам не справляется и о чём просит.
 
 Сложность %d из 3. Веса навыков отряда:
@@ -27,33 +30,45 @@ func storyPrompt(t Template) string {
 {"Title":"...","Text":"...","District":"..."}`, t.Level, t.Need[0], t.Need[1], t.Need[2], t.Need[3], t.Need[4], t.Text)
 }
 
-func (g generator) story(t Template) (Story, bool) {
+func (g generator) story(t model.Template) (model.Story, bool) {
 	if g.key == "" {
-		return Story{}, false
+		return model.Story{}, false
 	}
-	prompt := storyPrompt(t)
-	body, _ := json.Marshal(map[string]any{"model": g.model, "messages": []map[string]string{{"role": "user", "content": prompt}}, "response_format": map[string]string{"type": "json_object"}, "thinking": map[string]string{"type": "disabled"}, "max_tokens": 350})
-	req, _ := http.NewRequest("POST", g.url, bytes.NewReader(body))
+	body, err := json.Marshal(map[string]any{
+		"model":           g.model,
+		"messages":        []map[string]string{{"role": "user", "content": storyPrompt(t)}},
+		"response_format": map[string]string{"type": "json_object"},
+		"thinking":        map[string]string{"type": "disabled"},
+		"max_tokens":      350,
+	})
+	if err != nil {
+		return model.Story{}, false
+	}
+	req, err := http.NewRequest(http.MethodPost, g.url, bytes.NewReader(body))
+	if err != nil {
+		return model.Story{}, false
+	}
 	req.Header.Set("Authorization", "Bearer "+g.key)
 	req.Header.Set("Content-Type", "application/json")
 	res, err := (&http.Client{Timeout: 7 * time.Second}).Do(req)
 	if err != nil {
-		return Story{}, false
+		return model.Story{}, false
 	}
 	defer res.Body.Close()
 	var answer struct {
 		Choices []struct{ Message struct{ Content string } }
 	}
 	if res.StatusCode != 200 || json.NewDecoder(res.Body).Decode(&answer) != nil || len(answer.Choices) == 0 {
-		return Story{}, false
+		return model.Story{}, false
 	}
-	var s Story
-	err = json.Unmarshal([]byte(answer.Choices[0].Message.Content), &s)
-	valid := err == nil
-	for i, field := range []string{s.Title, s.Text, s.District} {
-		valid = valid && strings.TrimSpace(field) != "" && len([]rune(field)) <= []int{70, 200, 32}[i]
+	var story model.Story
+	if err := json.Unmarshal([]byte(answer.Choices[0].Message.Content), &story); err != nil {
+		return model.Story{}, false
 	}
-	return s, valid
+	valid := func(field string, limit int) bool {
+		return strings.TrimSpace(field) != "" && utf8.RuneCountInString(field) <= limit
+	}
+	return story, valid(story.Title, 70) && valid(story.Text, 200) && valid(story.District, 32)
 }
 
 func newGenerator() generator {

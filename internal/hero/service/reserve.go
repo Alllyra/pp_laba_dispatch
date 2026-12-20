@@ -1,25 +1,23 @@
 package service
 
 import (
-	"context"
-
 	pb "sdn/api"
 	"sdn/internal/infra"
 )
 
 // бронирование выбранных героев
-func (s *service) Reserve(_ context.Context, r *pb.Request) (*pb.Roster, error) {
+func (s *Service) Reserve(owner, mission string, ids []int32) (*pb.Roster, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if len(r.Ids) < 1 || len(r.Ids) > 3 || r.Mission == "" {
+	if len(ids) < 1 || len(ids) > 3 || mission == "" {
 		return nil, invalid("Выберите от 1 до 3 героев")
 	}
-	t, err := s.read(r.Owner)
+	t, err := s.read(owner)
 	if err != nil {
 		return nil, err
 	}
-	result := &pb.Roster{}
-	for _, id := range r.Ids {
+	reserved := &pb.Roster{}
+	for _, id := range ids {
 		h, err := find(t.Heroes, id)
 		if err != nil {
 			return nil, err
@@ -27,19 +25,19 @@ func (s *service) Reserve(_ context.Context, r *pb.Request) (*pb.Roster, error) 
 		if h.Mission != "" || h.Ready > s.now() {
 			return nil, invalid("Герой занят или уже выбран")
 		}
-		h.Mission = r.Mission
-		result.Heroes = append(result.Heroes, h)
+		h.Mission = mission
+		reserved.Heroes = append(reserved.Heroes, h)
 	}
-	return result, s.write(r.Owner, t)
+	return reserved, s.write(owner, t)
 }
 
 // освобождение героя после отмена миссии
-func (s *service) Release(_ context.Context, r *pb.Request) (*pb.Roster, error) {
-	return &pb.Roster{}, s.finish(infra.Event{Owner: r.Owner, ID: r.Mission, Status: "cancelled"})
+func (s *Service) Release(owner, mission string) error {
+	return s.Finish(infra.Event{Owner: owner, ID: mission, Status: "cancelled"})
 }
 
 // освобождает героев после миссии + обновление опыта
-func (s *service) finish(e infra.Event) error {
+func (s *Service) Finish(e infra.Event) error {
 	if len(e.Team) == 0 && e.Status == "missed" {
 		return nil
 	}

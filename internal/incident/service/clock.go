@@ -6,14 +6,14 @@ import (
 	"math/rand/v2"
 )
 
-func (s *server) dispatchers() map[string]*dispatcher {
+func (s *Service) dispatchers() map[string]*dispatcher {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return maps.Clone(s.users)
 }
 
 // сроки прошлых вызовов + создание новых
-func (s *server) step() {
+func (s *Service) step() {
 	now := s.now()
 	for name, d := range s.dispatchers() {
 		if !d.mu.TryLock() {
@@ -33,7 +33,7 @@ func (s *server) step() {
 }
 
 // отправляет накопленные события в Kafka
-func (s *server) flush() {
+func (s *Service) flush() {
 	for name, d := range s.dispatchers() {
 		if !d.mu.TryLock() {
 			continue
